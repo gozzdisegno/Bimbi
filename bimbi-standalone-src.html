@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bimbi App – MVP</title>
+
+<meta name="ext-resource-dependency" content="uploads/photo-feet.jpg" data-resource-id="photoFeet"/>
+<meta name="ext-resource-dependency" content="uploads/photo-mom.jpg" data-resource-id="photoMom"/>
+<meta name="ext-resource-dependency" content="uploads/photo-stuffed.jpg" data-resource-id="photoStuffed"/>
+<meta name="ext-resource-dependency" content="uploads/photo-toddler.jpg" data-resource-id="photoToddler"/>
+<meta name="ext-resource-dependency" content="uploads/photo-crawl.jpg" data-resource-id="photoCrawl"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<template id="__bundler_thumbnail" data-bg-color="#fff0f5">
+  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="300" fill="#fff0f5"/>
+    <circle cx="200" cy="140" r="80" fill="#fde0ec" opacity="0.7"/>
+    <circle cx="200" cy="140" r="52" fill="#f8c8de" opacity="0.8"/>
+    <path d="M200,110 C200,110 192,102 184,106 C176,110 175,119 175,119 C175,119 165,118 160,126 C155,134 159,143 159,143 C159,143 151,148 151,157 C151,166 159,171 159,171 C159,171 155,180 160,188 C165,196 175,195 175,195 C175,195 176,204 184,208 C192,212 200,204 200,204 C200,204 208,212 216,208 C224,204 225,195 225,195 C225,195 235,196 240,188 C245,180 241,171 241,171 C241,171 249,166 249,157 C249,148 241,143 241,143 C241,143 245,134 240,126 C235,118 225,119 225,119 C225,119 224,110 216,106 C208,102 200,110 200,110Z" fill="#e8a0c8" opacity="0.9"/>
+    <text x="200" y="240" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="800" fill="#c06090" letter-spacing="-1">bimbi</text>
+  </svg>
+</template>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #ede0e8; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 32px 16px; gap: 28px; flex-wrap: wrap; }
+  .phone { width: 390px; height: 844px; background: #fffcfd; border-radius: 52px; position: relative; overflow: hidden; flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(200,150,180,0.15), 0 2px 0 1px rgba(255,255,255,0.8) inset, 0 40px 80px rgba(150,80,120,0.18), 0 8px 24px rgba(0,0,0,0.08); }
+  .island { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; background: #180c1a; border-radius: 20px; z-index: 200; }
+  .home-bar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #4a2840; border-radius: 3px; opacity: 0.15; z-index: 200; }
+  .screen-wrap { position: absolute; inset: 0; transition: opacity 0.3s ease, transform 0.3s ease; }
+  .screen-wrap.visible { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .screen-wrap.hidden { opacity: 0; transform: translateX(14px); pointer-events: none; }
+  .sidebar { display: flex; flex-direction: column; gap: 5px; }
+  .slabel { font-size: 10px; font-weight: 700; color: #c0a0b4; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; padding-left: 4px; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .sbtn { padding: 9px 16px; border-radius: 11px; border: 1.5px solid; cursor: pointer; font-size: 12px; font-weight: 500; font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.12s ease; text-align: left; white-space: nowrap; }
+  .sbtn.on  { border-color: rgba(220,130,170,0.5); background: rgba(220,130,170,0.12); color: #c0507a; font-weight: 700; }
+  .sbtn.off { border-color: rgba(220,200,210,0.4); background: rgba(255,255,255,0.6); color: #a08898; }
+  .sbtn.off:hover { background: rgba(255,255,255,0.9); color: #605060; }
+  .modal-overlay { position: absolute; inset: 0; background: rgba(60,20,40,0.4); backdrop-filter: blur(8px); z-index: 300; display: flex; align-items: flex-end; }
+  .modal-sheet { width: 100%; background: #fffcfd; border-radius: 28px 28px 0 0; padding: 28px 24px 52px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+// ── Colors ────────────────────────────────────────────────────────────────────
+// Rose     #e8789c  →  #c04870
+// Lavender #c898d8  →  #9870b8
+// Peach    #f0c0a0
+// Mint     #90c8a8
+// Cream bg #fffcfd
+// Card bg  rgba(255,255,255,0.72)
+// Text dk  #3a1828
+// Text md  #9070838
+// Accent   linear-gradient(135deg,#e8789c,#c098d0)
+
+const C = {
+  accent:   'linear-gradient(135deg,#e0789c,#b890d0)',
+  accentSd: '0 8px 24px rgba(200,100,150,0.25)',
+  bg:       '#fffcfd',
+  bgBody:   '#ede0e8',
+  dk:       '#3a1828',
+  md:       '#a07890',
+  lt:       '#c8a8bc',
+  rose:     '#e0789c',
+  lav:      '#b890d0',
+  mint:     '#78c0a0',
+  peach:    '#f0b890',
+};
+
+// Photos
+const R = window.__resources || {};
+const PHOTOS = {
+  feet:    R.photoFeet    || 'uploads/photo-feet.jpg',
+  mom:     R.photoMom     || 'uploads/photo-mom.jpg',
+  stuffed: R.photoStuffed || 'uploads/photo-stuffed.jpg',
+  toddler: R.photoToddler || 'uploads/photo-toddler.jpg',
+  crawl:   R.photoCrawl   || 'uploads/photo-crawl.jpg',
+};
+
+const BABY_DATA = [
+  {w:14,fruit:'Limón',        emoji:'🍋', size:'8.7cm',  weight:'43g',   r:24},
+  {w:15,fruit:'Manzana',      emoji:'🍎', size:'10.1cm', weight:'70g',   r:28},
+  {w:16,fruit:'Aguacate',     emoji:'🥑', size:'11.6cm', weight:'100g',  r:32},
+  {w:17,fruit:'Pera',         emoji:'🍐', size:'13cm',   weight:'140g',  r:36},
+  {w:18,fruit:'Pimiento',     emoji:'🫑', size:'14.2cm', weight:'190g',  r:40},
+  {w:19,fruit:'Mango',        emoji:'🥭', size:'15.3cm', weight:'240g',  r:44},
+  {w:20,fruit:'Plátano',      emoji:'🍌', size:'16.4cm', weight:'300g',  r:48},
+  {w:21,fruit:'Zanahoria',    emoji:'🥕', size:'26.7cm', weight:'360g',  r:52},
+  {w:22,fruit:'Mazorca',      emoji:'🌽', size:'27.8cm', weight:'430g',  r:56},
+  {w:23,fruit:'Mango grande', emoji:'🥭', size:'28.9cm', weight:'500g',  r:59},
+  {w:24,fruit:'Coliflor',     emoji:'🥦', size:'30cm',   weight:'600g',  r:62},
+  {w:25,fruit:'Repollo',      emoji:'🥬', size:'34.6cm', weight:'660g',  r:65},
+  {w:26,fruit:'Lechuga',      emoji:'🥬', size:'35.6cm', weight:'760g',  r:68},
+  {w:27,fruit:'Berenjena',    emoji:'🍆', size:'36.6cm', weight:'875g',  r:71},
+  {w:28,fruit:'Pepino',       emoji:'🥒', size:'37.6cm', weight:'1.0kg', r:74},
+  {w:29,fruit:'Calabaza',     emoji:'🎃', size:'38.6cm', weight:'1.15kg',r:77},
+  {w:30,fruit:'Sandía',       emoji:'🍉', size:'39.9cm', weight:'1.3kg', r:80},
+];
+
+// Logo path
+const LP = "M961.96,467.39c0-47.32-26.39-88.48-65.25-109.57,12.57-42.4,2.12-90.17-31.35-123.63-33.46-33.47-81.22-43.92-123.62-31.35-21.09-38.86-62.25-65.25-109.58-65.25s-88.49,26.39-109.58,65.25c-42.39-12.57-90.15-2.12-123.62,31.35-33.46,33.46-43.91,81.22-31.34,123.62-38.86,21.09-65.25,62.25-65.25,109.58s26.38,88.48,65.24,109.57c-12.56,42.4-2.11,90.16,31.35,123.63,33.47,33.46,81.23,43.91,123.62,31.34,21.09,38.86,62.25,65.25,109.58,65.25s88.49-26.39,109.58-65.25c42.4,12.57,90.16,2.12,123.62-31.34,33.47-33.47,43.92-81.23,31.35-123.63,38.86-21.09,65.25-62.25,65.25-109.57Z";
+
+// ── Primitives ────────────────────────────────────────────────────────────────
+const BimbiMark = ({size=36, white=false}) => {
+  const id = `lg${size}${white?'w':'c'}`;
+  return (
+    <svg viewBox="297 132 670 670" width={size} height={size} xmlns="http://www.w3.org/2000/svg" style={{flexShrink:0}}>
+      {!white && <defs><linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#f0a0c0"/><stop offset="55%" stopColor="#d090d0"/><stop offset="100%" stopColor="#a8a8e8"/></linearGradient></defs>}
+      <path fill={white?'rgba(255,255,255,0.95)':`url(#${id})`} d={LP}/>
+    </svg>
+  );
+};
+
+const BimbiWordmark = ({size=28, white=false}) => (
+  <div style={{display:'flex',alignItems:'center',gap:9}}>
+    <BimbiMark size={size} white={white}/>
+    <span style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:size*0.75,fontWeight:800,letterSpacing:'-0.05em',lineHeight:1,
+      background:white?undefined:'linear-gradient(135deg,#d06090,#9870c0)',
+      WebkitBackgroundClip:white?undefined:'text',WebkitTextFillColor:white?'rgba(255,255,255,0.96)':'transparent',
+      backgroundClip:white?undefined:'text',color:white?'rgba(255,255,255,0.96)':undefined}}>bimbi</span>
+  </div>
+);
+
+const Blobs = ({config}) => (
+  <div style={{position:'absolute',top:0,left:0,right:0,bottom:0,pointerEvents:'none',zIndex:0,overflow:'hidden'}}>
+    {config.map((b,i)=><div key={i} style={{position:'absolute',borderRadius:'50%',width:b.size,height:b.size,top:b.top,left:b.left,background:b.color,opacity:b.opacity||0.55,filter:`blur(${b.blur||70}px)`}}/>)}
+  </div>
+);
+
+const GlassCard = ({children, style={}, onClick}) => (
+  <div onClick={onClick} style={{background:'rgba(255,255,255,0.72)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',border:'1px solid rgba(255,255,255,0.9)',borderRadius:22,boxShadow:'0 3px 16px rgba(180,100,140,0.07)',cursor:onClick?'pointer':undefined,...style}}>{children}</div>
+);
+
+const BtnPrimary = ({children, onClick, style={}, disabled=false}) => (
+  <button onClick={onClick} disabled={disabled} style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',height:56,borderRadius:100,border:'none',cursor:disabled?'not-allowed':'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:16,fontWeight:700,letterSpacing:-0.2,background:disabled?'#e8d8e0':C.accent,color:disabled?'#c8b0bc':'white',boxShadow:disabled?'none':C.accentSd,transition:'all 0.15s ease',opacity:disabled?0.6:1,...style}}>{children}</button>
+);
+
+const BackBtn = ({onBack}) => (
+  <button onClick={onBack} style={{width:40,height:40,borderRadius:14,border:'none',cursor:'pointer',background:'rgba(255,255,255,0.85)',backdropFilter:'blur(12px)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 2px 10px rgba(180,100,140,0.1)',flexShrink:0}}>
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="#c06088" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  </button>
+);
+
+const StatusBar = ({white=false}) => {
+  const c = white?'rgba(255,255,255,0.95)':'rgba(58,24,40,0.7)';
+  return (
+    <div style={{position:'absolute',top:0,left:0,right:0,height:54,display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 24px 0',zIndex:100}}>
+      <span style={{fontSize:15,fontWeight:600,letterSpacing:-0.3,color:c,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>9:41</span>
+      <div style={{display:'flex',gap:6,alignItems:'center'}}>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill={c}><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4.5" y="2.5" width="3" height="9.5" rx="1"/><rect x="9" y="0.5" width="3" height="11.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2.5" stroke={c} strokeOpacity="0.35"/><rect x="1.5" y="1.5" width="15" height="9" rx="1.5" fill={c}/><path d="M22 4v4a2 2 0 000-4z" fill={c} fillOpacity="0.4"/></svg>
+      </div>
+    </div>
+  );
+};
+
+const NavBar = ({active, onNavigate}) => {
+  const items = [
+    {id:'home',     label:'Inicio'},
+    {id:'tracking', label:'Bebé'},
+    {id:'symptoms', label:'Síntomas'},
+    {id:'notes',    label:'Momentos'},
+    {id:'profile',  label:'Perfil'},
+  ];
+  const icons = {
+    home:     <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 9.5L11 3l8 6.5V19a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/><path d="M8 20v-6h6v6" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+    tracking: <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="9" r="5.5" strokeWidth="1.6"/><ellipse cx="11" cy="19.5" rx="7" ry="2.5" strokeWidth="1.6"/></svg>,
+    symptoms: <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3C11 3 4 7 4 13a7 7 0 0014 0c0-6-7-10-7-10z" strokeWidth="1.6" strokeLinecap="round"/><path d="M11 10v3M9.5 14h3" strokeWidth="1.6" strokeLinecap="round"/></svg>,
+    notes:    <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="3" width="16" height="16" rx="4" strokeWidth="1.6"/><path d="M7 8h8M7 12h5" strokeWidth="1.6" strokeLinecap="round"/></svg>,
+    profile:  <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="8" r="4" strokeWidth="1.6"/><path d="M4 20c0-3.87 3.13-7 7-7s7 3.13 7 7" strokeWidth="1.6" strokeLinecap="round"/></svg>,
+  };
+  return (
+    <div style={{position:'absolute',bottom:18,left:14,right:14,zIndex:60}}>
+      <div style={{background:'rgba(255,255,255,0.82)',backdropFilter:'blur(24px)',WebkitBackdropFilter:'blur(24px)',border:'1px solid rgba(255,255,255,0.95)',borderRadius:28,padding:'10px 4px',display:'flex',justifyContent:'space-around',boxShadow:'0 8px 32px rgba(180,100,140,0.12)'}}>
+        {items.map(item=>{
+          const a=active===item.id;
+          return(
+            <button key={item.id} onClick={()=>onNavigate(item.id)} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:4,padding:'6px 10px',borderRadius:16,border:'none',cursor:'pointer',background:a?'rgba(224,120,156,0.12)':'transparent',transition:'all 0.18s ease'}}>
+              <div style={{stroke:a?C.rose:'#c8a8b8',fill:a?'rgba(224,120,156,0.15)':'none'}}>{icons[item.id]}</div>
+              <span style={{fontSize:9.5,fontWeight:a?700:500,color:a?C.rose:'#c0a0b0',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// Baby ring — emojis allowed here
+const BabyRing = ({baby, size=180}) => {
+  const cx=size/2, maxR=size*0.40, r=Math.round((baby.r/100)*maxR);
+  const stroke='rgba(220,140,180,0.2)';
+  const accent='#d87aa0';
+  const tc=C.dk, sc=C.md;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {[0.3,0.6,0.85,1].map((f,i)=><circle key={i} cx={cx} cy={cx} r={maxR*f} fill="none" stroke={stroke} strokeWidth="1" strokeDasharray="3 7"/>)}
+      <circle cx={cx} cy={cx} r={r} fill="rgba(232,160,200,0.12)" stroke={accent} strokeWidth="1.5"/>
+      <circle cx={cx} cy={cx} r={r+9} fill="none" stroke={accent} strokeWidth="0.6" opacity="0.3"/>
+      {Array.from({length:12},(_,i)=>{const a=(i/12)*Math.PI*2-Math.PI/2,x1=cx+Math.cos(a)*(maxR+2),y1=cx+Math.sin(a)*(maxR+2),x2=cx+Math.cos(a)*(maxR+8),y2=cx+Math.sin(a)*(maxR+8);return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={stroke} strokeWidth="1.5"/>;} )}
+      <text x={cx} y={cx-22} textAnchor="middle" fontSize={size>160?40:30} fontFamily="sans-serif">{baby.emoji}</text>
+      <text x={cx} y={cx+8} textAnchor="middle" fontSize="10" fontFamily="'Plus Jakarta Sans',sans-serif" fontWeight="500" letterSpacing="0.1em" fill={sc}>DEL TAMAÑO DE</text>
+      <text x={cx} y={cx+26} textAnchor="middle" fontSize={size>150?17:13} fontFamily="'Plus Jakarta Sans',sans-serif" fontWeight="800" letterSpacing="-0.03em" fill={tc}>{baby.fruit}</text>
+      <text x={cx} y={cx+44} textAnchor="middle" fontSize="11" fontFamily="'Plus Jakarta Sans',sans-serif" fontWeight="700" fill={accent}>{baby.size} · {baby.weight}</text>
+    </svg>
+  );
+};
+
+// Toast
+const Toast = ({msg, onDone}) => {
+  useEffect(()=>{const t=setTimeout(onDone,2200);return()=>clearTimeout(t);},[]);
+  return(
+    <div style={{position:'absolute',bottom:110,left:20,right:20,zIndex:400,background:'linear-gradient(135deg,#f0c0d4,#e0b0e8)',borderRadius:18,padding:'14px 20px',boxShadow:'0 10px 28px rgba(200,100,150,0.25)',display:'flex',alignItems:'center',gap:12,animation:'slideup 0.3s ease'}}>
+      <div style={{width:8,height:8,borderRadius:'50%',background:C.rose,flexShrink:0}}/>
+      <span style={{fontSize:14,fontWeight:600,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{msg}</span>
+      <style>{`@keyframes slideup{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}`}</style>
+    </div>
+  );
+};
+
+// ── SPLASH ────────────────────────────────────────────────────────────────────
+const SplashScreen = ({onNext}) => {
+  useEffect(()=>{const t=setTimeout(onNext,2800);return()=>clearTimeout(t);},[]);
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+      <Blobs config={[
+        {size:320,top:-80,left:-80,color:'#f8c0d8',opacity:0.65,blur:90},
+        {size:260,top:380,left:180,color:'#d8c0f0',opacity:0.55,blur:80},
+        {size:220,top:560,left:-60,color:'#f8d8b0',opacity:0.5,blur:75},
+        {size:180,top:180,left:280,color:'#c8f0e0',opacity:0.45,blur:70},
+      ]}/>
+      <div style={{position:'relative',zIndex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:24}}>
+        {/* Animated logo */}
+        <div style={{position:'relative',width:140,height:140,display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <div style={{position:'absolute',inset:0,borderRadius:'50%',background:'radial-gradient(circle,rgba(240,180,210,0.5) 0%,transparent 70%)',animation:'glow 3s ease-in-out infinite'}}/>
+          <div style={{animation:'float 4s ease-in-out infinite'}}>
+            <BimbiMark size={96}/>
+          </div>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10}}>
+          <span style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:48,fontWeight:800,letterSpacing:'-0.05em',lineHeight:1,background:'linear-gradient(135deg,#d06090,#9870c0)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text'}}>bimbi</span>
+          <div style={{width:40,height:2,borderRadius:2,background:'linear-gradient(90deg,#f0a8c8,#c8a0e0)'}}/>
+          <p style={{fontSize:12,color:'#c090b0',fontWeight:500,letterSpacing:2,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Tu compañera en cada etapa</p>
+        </div>
+      </div>
+      <style>{`
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        @keyframes glow{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+      `}</style>
+    </div>
+  );
+};
+
+// ── OB1 ───────────────────────────────────────────────────────────────────────
+const Onboarding1 = ({onSelect}) => {
+  const [sel,setSel] = useState(null);
+  const PregnantIcon = ()=><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="7" r="5" stroke="white" strokeWidth="1.5" fill="rgba(255,255,255,0.25)"/><path d="M10 13c0 0-2 3.5-2 7.5 0 3 3 5 7 5s7-2 7-5c0-4-2-7.5-2-7.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" fill="rgba(255,255,255,0.2)"/></svg>;
+  const BabyIcon = ()=><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="12" r="7" stroke="white" strokeWidth="1.5" fill="rgba(255,255,255,0.2)"/><ellipse cx="15" cy="25" rx="9" ry="4.5" stroke="white" strokeWidth="1.5" fill="rgba(255,255,255,0.15)"/><circle cx="12.5" cy="11" r="1.2" fill="white" opacity="0.85"/><circle cx="17.5" cy="11" r="1.2" fill="white" opacity="0.85"/><path d="M13 14.5q2 2 4 0" stroke="white" strokeWidth="1.3" strokeLinecap="round"/></svg>;
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8',overflowY:'auto'}}>
+      <Blobs config={[{size:240,top:-50,left:-50,color:'#f8c0d8',opacity:0.55,blur:80},{size:200,top:500,left:210,color:'#d0c0f0',opacity:0.45,blur:75}]}/>
+      <div style={{position:'relative',zIndex:1,padding:'80px 28px 48px'}}>
+        <BimbiWordmark size={28}/>
+        <div style={{marginTop:48}}>
+          <p style={{fontSize:11,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:C.rose,marginBottom:10,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Bienvenida</p>
+          <h1 style={{fontSize:32,fontWeight:800,letterSpacing:'-0.04em',color:C.dk,lineHeight:1.18,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>¿Cómo vivís<br/>tu maternidad?</h1>
+          <p style={{fontSize:14,color:C.md,marginTop:10,lineHeight:1.6,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Personalizamos tu experiencia según tu etapa</p>
+        </div>
+        <div style={{marginTop:36,display:'flex',flexDirection:'column',gap:14}}>
+          {[{id:'pregnant',title:'Estoy embarazada',sub:'Seguimiento semana a semana',grad:'linear-gradient(135deg,#e890b8,#c880d0)',Icon:PregnantIcon},{id:'mom',title:'Ya soy mamá',sub:'Acompañamos el crecimiento de tu bebé',grad:'linear-gradient(135deg,#90c8a8,#70b8c8)',Icon:BabyIcon}].map(opt=>(
+            <button key={opt.id} onClick={()=>setSel(opt.id)} style={{background:sel===opt.id?'rgba(255,255,255,0.95)':'rgba(255,255,255,0.65)',backdropFilter:'blur(20px)',border:sel===opt.id?`2px solid rgba(220,130,170,0.5)`:'1.5px solid rgba(255,255,255,0.9)',borderRadius:24,padding:'20px 20px',display:'flex',alignItems:'center',gap:18,cursor:'pointer',textAlign:'left',transition:'all 0.2s',transform:sel===opt.id?'scale(1.015)':'scale(1)',boxShadow:sel===opt.id?'0 10px 28px rgba(200,100,150,0.16)':'0 4px 14px rgba(180,100,140,0.08)'}}>
+              <div style={{width:62,height:62,borderRadius:20,flexShrink:0,background:opt.grad,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 6px 18px rgba(0,0,0,0.1)'}}><opt.Icon/></div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:16,fontWeight:700,color:C.dk,letterSpacing:'-0.02em',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{opt.title}</div>
+                <div style={{fontSize:12.5,color:C.md,marginTop:4,fontFamily:"'Plus Jakarta Sans',sans-serif",lineHeight:1.4}}>{opt.sub}</div>
+              </div>
+              <div style={{width:20,height:20,borderRadius:'50%',border:`2px solid ${sel===opt.id?C.rose:'rgba(200,160,180,0.35)'}`,display:'flex',alignItems:'center',justifyContent:'center',background:sel===opt.id?C.rose:'transparent',transition:'all 0.2s'}}>
+                {sel===opt.id&&<div style={{width:8,height:8,borderRadius:'50%',background:'white'}}/>}
+              </div>
+            </button>
+          ))}
+        </div>
+        <div style={{marginTop:30}}><BtnPrimary onClick={()=>sel&&onSelect(sel)} disabled={!sel}>Continuar</BtnPrimary></div>
+        <p style={{textAlign:'center',marginTop:16,fontSize:11.5,color:C.lt,lineHeight:1.6,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Al continuar aceptás los <span style={{color:C.rose,fontWeight:700}}>Términos de uso</span> y la <span style={{color:C.rose,fontWeight:700}}>Política de privacidad</span></p>
+      </div>
+    </div>
+  );
+};
+
+// ── OB2 ───────────────────────────────────────────────────────────────────────
+const Onboarding2 = ({type, onDone}) => {
+  const [week,setWeek] = useState(22);
+  const isPreg=type==='pregnant';
+  const items=isPreg?Array.from({length:40},(_,i)=>i+1):Array.from({length:25},(_,i)=>i);
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8',overflowY:'auto'}}>
+      <Blobs config={[{size:220,top:-40,left:110,color:'#f0c0d8',opacity:0.5,blur:75},{size:180,top:460,left:-50,color:'#d0b8f0',opacity:0.4,blur:70}]}/>
+      <div style={{position:'relative',zIndex:1,padding:'80px 28px 48px'}}>
+        <BimbiWordmark size={28}/>
+        <div style={{marginTop:48}}>
+          <p style={{fontSize:11,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:C.rose,marginBottom:10,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{isPreg?'Semana de embarazo':'Edad del bebé'}</p>
+          <h1 style={{fontSize:32,fontWeight:800,letterSpacing:'-0.04em',color:C.dk,lineHeight:1.18,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{isPreg?'¿En qué semana\nestás?':'¿Cuántos meses\ntiene tu bebé?'}</h1>
+        </div>
+        <div style={{margin:'36px 0 28px',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <div style={{width:160,height:160,borderRadius:'50%',background:'linear-gradient(145deg,#f8e0ec,#ead8f8)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',boxShadow:'0 16px 48px rgba(200,120,160,0.2)',border:'2px solid rgba(255,255,255,0.9)',position:'relative'}}>
+            <div style={{position:'absolute',inset:6,borderRadius:'50%',border:'1px dashed rgba(220,140,180,0.3)'}}/>
+            <span style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:62,fontWeight:800,letterSpacing:'-0.05em',color:C.dk,lineHeight:1}}>{week}</span>
+            <span style={{fontSize:12,color:C.md,fontWeight:600,letterSpacing:1,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{isPreg?'semanas':'meses'}</span>
+          </div>
+        </div>
+        <div style={{display:'flex',flexWrap:'wrap',gap:7,justifyContent:'center',maxHeight:220,overflowY:'auto',padding:'2px'}}>
+          {items.map(n=>(
+            <button key={n} onClick={()=>setWeek(n)} style={{width:50,height:42,borderRadius:12,border:week===n?'none':'1px solid rgba(220,195,210,0.5)',cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:14,fontWeight:700,background:week===n?C.accent:'rgba(255,255,255,0.75)',backdropFilter:'blur(8px)',color:week===n?'white':C.md,boxShadow:week===n?C.accentSd:'0 2px 6px rgba(180,100,140,0.07)',transition:'all 0.14s'}}>{n}</button>
+          ))}
+        </div>
+        <div style={{marginTop:30}}><BtnPrimary onClick={()=>onDone(week)}>Empezar mi experiencia</BtnPrimary></div>
+      </div>
+    </div>
+  );
+};
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+const HomeScreen = ({week, onNavigate}) => {
+  const baby=BABY_DATA.find(d=>d.w===week)||BABY_DATA[8];
+  const daysLeft=(40-week)*7;
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8'}}>
+      <Blobs config={[{size:260,top:-60,left:80,color:'#f8c0d8',opacity:0.5,blur:85},{size:200,top:260,left:-70,color:'#d0b8f0',opacity:0.35,blur:80},{size:180,top:560,left:220,color:'#f8d8b0',opacity:0.35,blur:75}]}/>
+      <StatusBar/>
+      <div style={{position:'absolute',top:54,left:0,right:0,bottom:0,overflowY:'auto',paddingBottom:112}}>
+        <div style={{position:'relative',zIndex:1,padding:'12px 22px 0'}}>
+          {/* Header */}
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:10}}>
+            <div>
+              <p style={{fontSize:11,color:C.lt,fontWeight:600,letterSpacing:1,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Buenos días</p>
+              <h2 style={{fontSize:26,fontWeight:800,color:C.dk,letterSpacing:'-0.04em',fontFamily:"'Plus Jakarta Sans',sans-serif",lineHeight:1}}>María</h2>
+            </div>
+            <button onClick={()=>onNavigate('profile')} style={{width:44,height:44,borderRadius:50,border:'none',cursor:'pointer',background:C.accent,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:C.accentSd}}>
+              <BimbiMark size={24} white/>
+            </button>
+          </div>
+
+          {/* Hero pastel card */}
+          <div onClick={()=>onNavigate('tracking')} style={{marginTop:20,borderRadius:28,overflow:'hidden',position:'relative',cursor:'pointer',background:'linear-gradient(145deg,#fde8f4 0%,#eee0f8 50%,#ddf0ec 100%)',boxShadow:'0 12px 36px rgba(200,120,160,0.16)',border:'1px solid rgba(255,255,255,0.9)'}}>
+            <div style={{position:'absolute',width:180,height:180,borderRadius:'50%',background:'radial-gradient(circle,rgba(240,180,215,0.4) 0%,transparent 70%)',top:-50,right:-30}}/>
+            <div style={{padding:'24px 22px',position:'relative',zIndex:1,display:'flex',gap:16,alignItems:'center'}}>
+              <div style={{flex:1}}>
+                <div style={{display:'inline-flex',padding:'4px 12px',borderRadius:100,background:'rgba(220,130,170,0.15)',border:'1px solid rgba(220,130,170,0.3)',marginBottom:12}}>
+                  <span style={{fontSize:10,fontWeight:700,color:C.rose,letterSpacing:1.5,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Semana {week}</span>
+                </div>
+                <h3 style={{fontSize:20,fontWeight:800,color:C.dk,letterSpacing:'-0.03em',lineHeight:1.25,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>
+                  Tu bebé mide<br/>
+                  <span style={{fontSize:32,letterSpacing:'-0.05em',color:C.rose}}>{baby.size}</span>
+                </h3>
+                <p style={{marginTop:7,fontSize:13,color:C.md,lineHeight:1.55,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>
+                  {baby.emoji} Del tamaño de un <strong style={{color:C.dk}}>{baby.fruit}</strong><br/>{daysLeft} días para el parto
+                </p>
+                <div style={{marginTop:14,display:'inline-flex',alignItems:'center',gap:7,padding:'7px 14px',borderRadius:100,background:'rgba(220,130,170,0.12)',border:'1px solid rgba(220,130,170,0.25)'}}>
+                  <span style={{fontSize:12,color:C.rose,fontWeight:700,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Ver detalle</span>
+                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M8 3.5l3 3-3 3" stroke={C.rose} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </div>
+              </div>
+              {/* Mini ring */}
+              <div style={{flexShrink:0,background:'rgba(255,255,255,0.6)',borderRadius:'50%',padding:6,boxShadow:'0 4px 14px rgba(200,120,160,0.12)'}}>
+                <BabyRing baby={baby} size={100}/>
+              </div>
+            </div>
+          </div>
+
+          {/* Progress */}
+          <GlassCard style={{marginTop:13,padding:'16px 19px'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:9}}>
+              <span style={{fontSize:13,fontWeight:700,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Progreso del embarazo</span>
+              <span style={{fontSize:12,color:C.rose,fontWeight:700,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{Math.round((week/40)*100)}%</span>
+            </div>
+            <div style={{height:6,borderRadius:100,background:'rgba(220,150,180,0.15)'}}>
+              <div style={{height:'100%',borderRadius:100,width:`${(week/40)*100}%`,background:C.accent,transition:'width 0.5s ease'}}/>
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:7}}>
+              {['1T','2T','3T'].map((t,i)=><span key={i} style={{fontSize:9.5,color:C.lt,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{t}</span>)}
+            </div>
+          </GlassCard>
+
+          {/* Grid */}
+          <p style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:C.lt,margin:'18px 0 11px',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Esta semana</p>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+            {[
+              {label:'Síntomas',sub:'3 registrados',grad:'linear-gradient(135deg,#f8d0d8,#f0a8bc)',screen:'symptoms'},
+              {label:'Patadas',sub:'Última hace 2h', grad:'linear-gradient(135deg,#d8d0f8,#c0b0e8)',screen:'tracking'},
+              {label:'Próxima cita',sub:'En 3 días',  grad:'linear-gradient(135deg,#c8ecd8,#a8d8c0)',screen:'profile'},
+              {label:'Mis momentos',sub:'Agregar recuerdo',grad:'linear-gradient(135deg,#f8e8c0,#f0d090)',screen:'notes'},
+            ].map((item,i)=>(
+              <GlassCard key={i} onClick={()=>onNavigate(item.screen)} style={{padding:'16px 15px',cursor:'pointer'}}>
+                <div style={{width:38,height:38,borderRadius:14,background:item.grad,marginBottom:11,boxShadow:'0 4px 12px rgba(0,0,0,0.07)'}}/>
+                <div style={{fontSize:13.5,fontWeight:700,color:C.dk,letterSpacing:'-0.01em',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{item.label}</div>
+                <div style={{fontSize:11.5,color:C.md,marginTop:3,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{item.sub}</div>
+              </GlassCard>
+            ))}
+          </div>
+
+          {/* Photo card */}
+          <div style={{marginTop:13,borderRadius:24,overflow:'hidden',position:'relative',cursor:'pointer',boxShadow:'0 8px 24px rgba(180,100,140,0.12)'}} onClick={()=>onNavigate('notes')}>
+            <img src={PHOTOS.feet} alt="Momentos" style={{width:'100%',height:144,objectFit:'cover',display:'block'}}/>
+            <div style={{position:'absolute',inset:0,background:'linear-gradient(to right,rgba(58,18,36,0.65) 0%,rgba(58,18,36,0.1) 100%)'}}/>
+            <div style={{position:'absolute',top:0,bottom:0,left:0,display:'flex',flexDirection:'column',justifyContent:'center',padding:'0 20px'}}>
+              <p style={{fontSize:10,fontWeight:700,color:'rgba(255,220,235,0.85)',letterSpacing:1.5,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif",marginBottom:5}}>Diario personal</p>
+              <p style={{fontSize:18,fontWeight:800,color:'white',letterSpacing:'-0.03em',fontFamily:"'Plus Jakarta Sans',sans-serif",lineHeight:1.25}}>Guarda cada<br/>momento especial</p>
+            </div>
+          </div>
+
+          {/* Tip */}
+          <GlassCard style={{marginTop:12,marginBottom:4,padding:'16px 19px',borderLeft:'3px solid rgba(216,122,160,0.5)'}}>
+            <p style={{fontSize:9.5,fontWeight:700,color:C.rose,letterSpacing:1.5,textTransform:'uppercase',marginBottom:5,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Dato — semana {week}</p>
+            <p style={{fontSize:13.5,color:'#6a4058',lineHeight:1.7,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>En esta semana tu bebé puede escuchar tu voz. Hablarle y poner música suave fortalece el vínculo desde el vientre.</p>
+          </GlassCard>
+        </div>
+      </div>
+      <NavBar active="home" onNavigate={onNavigate}/>
+    </div>
+  );
+};
+
+// ── TRACKING ──────────────────────────────────────────────────────────────────
+const TrackingScreen = ({currentWeek, onNavigate, onDetail}) => {
+  const [sel,setSel]=useState(currentWeek);
+  const baby=BABY_DATA.find(d=>d.w===sel)||BABY_DATA[8];
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8'}}>
+      <Blobs config={[{size:220,top:-50,left:90,color:'#f0c0e0',opacity:0.45,blur:80},{size:180,top:380,left:-60,color:'#d0b8f0',opacity:0.35,blur:75}]}/>
+      <StatusBar/>
+      <div style={{position:'absolute',top:54,left:0,right:0,bottom:0,overflowY:'auto',paddingBottom:110}}>
+        <div style={{position:'relative',zIndex:1,padding:'14px 22px 0'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:6}}>
+            <h2 style={{fontSize:22,fontWeight:800,color:C.dk,letterSpacing:'-0.04em',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Tu bebé esta semana</h2>
+            <div style={{background:C.accent,borderRadius:100,padding:'6px 16px',boxShadow:C.accentSd}}>
+              <span style={{fontSize:12,fontWeight:700,color:'white',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Sem {sel}</span>
+            </div>
+          </div>
+          <div style={{marginTop:22,display:'flex',justifyContent:'center',background:'rgba(255,255,255,0.6)',borderRadius:28,padding:'20px 0',boxShadow:'0 4px 16px rgba(200,120,160,0.08)',border:'1px solid rgba(255,255,255,0.9)'}}>
+            <BabyRing baby={baby} size={200}/>
+          </div>
+          <div style={{display:'flex',gap:10,marginTop:14}}>
+            {[{val:baby.size,label:'Longitud'},{val:baby.weight,label:'Peso aprox.',a:true},{val:`${sel}/40`,label:'Semana'}].map((s,i)=>(
+              <GlassCard key={i} style={{padding:'12px 8px',textAlign:'center',flex:1}}>
+                <div style={{fontSize:16,fontWeight:800,color:s.a?C.rose:C.dk,letterSpacing:'-0.03em',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{s.val}</div>
+                <div style={{fontSize:9.5,color:C.md,marginTop:2,fontWeight:600,letterSpacing:0.4,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{s.label}</div>
+              </GlassCard>
+            ))}
+          </div>
+          <GlassCard style={{marginTop:13,padding:'15px 18px',borderLeft:'3px solid rgba(216,120,160,0.35)'}}>
+            <p style={{fontSize:13.5,color:'#6a4058',lineHeight:1.7,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Sus pulmones continúan madurando. Los movimientos son cada vez más notorios — podés sentir patadas y giros claramente.</p>
+          </GlassCard>
+          <p style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:C.lt,margin:'18px 0 11px',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Semanas disponibles</p>
+          <div style={{display:'flex',gap:7,overflowX:'auto',paddingBottom:8,scrollbarWidth:'none'}}>
+            {BABY_DATA.map(d=>(
+              <button key={d.w} onClick={()=>setSel(d.w)} style={{flexShrink:0,width:48,height:44,borderRadius:13,border:sel===d.w?'none':'1px solid rgba(220,195,210,0.5)',cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:14,fontWeight:700,background:sel===d.w?C.accent:'rgba(255,255,255,0.75)',backdropFilter:'blur(8px)',color:sel===d.w?'white':C.md,boxShadow:sel===d.w?C.accentSd:'0 2px 8px rgba(180,100,140,0.06)',transition:'all 0.14s',position:'relative'}}>
+                {d.w}
+                {d.w===currentWeek&&<div style={{position:'absolute',bottom:3,left:'50%',transform:'translateX(-50%)',width:4,height:4,borderRadius:2,background:sel===d.w?'rgba(255,255,255,0.8)':C.rose}}/>}
+              </button>
+            ))}
+          </div>
+          <div style={{marginTop:18}}><BtnPrimary onClick={()=>onDetail(sel)}>Ver detalle completo — semana {sel}</BtnPrimary></div>
+        </div>
+      </div>
+      <NavBar active="tracking" onNavigate={onNavigate}/>
+    </div>
+  );
+};
+
+// ── DETAIL ────────────────────────────────────────────────────────────────────
+const DetailScreen = ({week, onBack}) => {
+  const baby=BABY_DATA.find(d=>d.w===week)||BABY_DATA[8];
+  const [saved,setSaved]=useState(false);
+  const photoMap={22:PHOTOS.stuffed,25:PHOTOS.crawl,18:PHOTOS.toddler};
+  const photo=photoMap[week]||PHOTOS.mom;
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8'}}>
+      <Blobs config={[{size:220,top:-50,left:80,color:'#f0c0d8',opacity:0.42,blur:80},{size:180,top:440,left:-50,color:'#d0b8f0',opacity:0.32,blur:75}]}/>
+      <StatusBar/>
+      <div style={{position:'absolute',top:54,left:0,right:0,bottom:0,overflowY:'auto',paddingBottom:48}}>
+        <div style={{position:'relative',zIndex:1}}>
+          <div style={{padding:'14px 22px 0',display:'flex',alignItems:'center',gap:14}}>
+            <BackBtn onBack={onBack}/>
+            <div>
+              <p style={{fontSize:10,color:C.rose,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Semana {week} de 40</p>
+              <h2 style={{fontSize:18,fontWeight:800,color:C.dk,letterSpacing:'-0.03em',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Detalle del embarazo</h2>
+            </div>
+          </div>
+          <div style={{margin:'17px 22px 0',borderRadius:28,overflow:'hidden',boxShadow:'0 10px 32px rgba(180,100,140,0.14)'}}>
+            <img src={photo} alt="Bebé" style={{width:'100%',height:210,objectFit:'cover',display:'block'}}/>
+          </div>
+          {/* Stats */}
+          <div style={{display:'flex',gap:10,padding:'13px 22px 0'}}>
+            {[{val:baby.size,label:'Longitud',grad:'linear-gradient(135deg,#f8d0e4,#f0b0cc)'},{val:baby.weight,label:'Peso',grad:'linear-gradient(135deg,#d8d0f8,#c0b0e8)'},{val:'~145 bpm',label:'Cardíaco',grad:'linear-gradient(135deg,#c8ecd8,#a8d8c0)'}].map((d,i)=>(
+              <div key={i} style={{flex:1,borderRadius:18,padding:'14px 10px',background:d.grad,textAlign:'center',boxShadow:'0 4px 14px rgba(0,0,0,0.07)',border:'1px solid rgba(255,255,255,0.7)'}}>
+                <div style={{fontSize:14,fontWeight:800,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif",letterSpacing:'-0.02em'}}>{d.val}</div>
+                <div style={{fontSize:9.5,color:C.md,marginTop:4,fontWeight:600,letterSpacing:0.5,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{d.label}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{padding:'13px 22px 0',display:'flex',flexDirection:'column',gap:10}}>
+            {[{title:'Desarrollo',text:`En la semana ${week}, tu bebé pesa ${baby.weight} y mide ${baby.size}. Sus órganos continúan madurando. Los pulmones producen surfactante, esencial para respirar al nacer.`},{title:'Tu cuerpo',text:'Podés notar ligeros dolores en la espalda y caderas. Tu útero ha crecido considerablemente y tu centro de gravedad ha cambiado. Descansá siempre que puedas.'},{title:'Recomendaciones',text:'Dieta rica en hierro y calcio. Los ejercicios de kegel y caminatas cortas son ideales. Consultá con tu médica si tenés contracciones frecuentes.'}].map((s,i)=>(
+              <GlassCard key={i} style={{padding:'17px 19px'}}>
+                <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:9}}>
+                  <div style={{width:3,height:16,borderRadius:2,background:C.accent}}/>
+                  <h4 style={{fontSize:14,fontWeight:800,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif",letterSpacing:'-0.02em'}}>{s.title}</h4>
+                </div>
+                <p style={{fontSize:13.5,color:'#6a4058',lineHeight:1.72,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{s.text}</p>
+              </GlassCard>
+            ))}
+          </div>
+          <div style={{padding:'14px 22px 0'}}>
+            <BtnPrimary onClick={()=>setSaved(true)} style={saved?{background:'linear-gradient(135deg,#78c0a0,#60b090)',boxShadow:'0 8px 24px rgba(80,180,130,0.25)'}:{}}>
+              {saved?'Recuerdo guardado ✓':'Guardar recuerdo de la semana '+week}
+            </BtnPrimary>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── SYMPTOMS ───────────────────────────────────────────────────────────────────
+const SymptomsScreen = ({onNavigate}) => {
+  const [active,setActive]=useState(['Náuseas','Cansancio']);
+  const [intensity,setIntensity]=useState('Leve');
+  const [saved,setSaved]=useState(false);
+  const [toast,setToast]=useState(null);
+  const all=['Náuseas','Cansancio','Dolor de cabeza','Hinchazón','Ardor','Contracciones','Mareos','Insomnio','Acidez','Calambres'];
+  const toggle=s=>{setActive(prev=>prev.includes(s)?prev.filter(x=>x!==s):[...prev,s]);setSaved(false);};
+  const handleSave=()=>{setSaved(true);setToast('Síntomas registrados correctamente');setTimeout(()=>setToast(null),2200);};
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8'}}>
+      <Blobs config={[{size:220,top:-40,left:120,color:'#f8c0c8',opacity:0.42,blur:80},{size:180,top:440,left:-60,color:'#d0b8f0',opacity:0.35,blur:75}]}/>
+      <StatusBar/>
+      <div style={{position:'absolute',top:54,left:0,right:0,bottom:0,overflowY:'auto',paddingBottom:110}}>
+        <div style={{position:'relative',zIndex:1,padding:'14px 22px 0'}}>
+          <h2 style={{fontSize:22,fontWeight:800,color:C.dk,letterSpacing:'-0.04em',marginTop:6,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Síntomas de hoy</h2>
+          <p style={{fontSize:13.5,color:C.md,marginTop:4,marginBottom:20,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Seleccioná lo que estás sintiendo</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+            {all.map(s=>{const on=active.includes(s);return(
+              <button key={s} onClick={()=>toggle(s)} style={{padding:'9px 16px',borderRadius:100,cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:13,fontWeight:600,background:on?C.accent:'rgba(255,255,255,0.78)',backdropFilter:'blur(12px)',color:on?'white':C.md,boxShadow:on?C.accentSd:'0 2px 8px rgba(180,100,140,0.07)',border:on?'none':'1px solid rgba(220,195,210,0.5)',transition:'all 0.16s'}}>{s}</button>
+            );})}
+          </div>
+          {active.length>0&&(
+            <GlassCard style={{marginTop:20,padding:'17px 19px'}}>
+              <p style={{fontSize:10,fontWeight:700,color:C.dk,marginBottom:13,letterSpacing:1,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Intensidad</p>
+              <div style={{display:'flex',gap:8}}>
+                {['Leve','Moderado','Intenso'].map(l=>(
+                  <button key={l} onClick={()=>{setIntensity(l);setSaved(false);}} style={{flex:1,height:40,borderRadius:12,cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:12.5,fontWeight:700,background:intensity===l?C.accent:'rgba(255,255,255,0.75)',color:intensity===l?'white':C.md,border:intensity===l?'none':'1px solid rgba(220,195,210,0.5)',boxShadow:intensity===l?C.accentSd:'none',transition:'all 0.14s'}}>{l}</button>
+                ))}
+              </div>
+            </GlassCard>
+          )}
+          <p style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:C.lt,margin:'20px 0 11px',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Últimos 7 días</p>
+          <div style={{display:'flex',flexDirection:'column',gap:9}}>
+            {[{day:'Ayer',syms:'Náuseas — Cansancio',int:'Leve',bg:'rgba(200,240,215,0.5)',col:'#2a8050'},{day:'Hace 2 días',syms:'Insomnio — Hinchazón',int:'Moderado',bg:'rgba(255,235,200,0.5)',col:'#a07020'},{day:'Hace 3 días',syms:'Cansancio',int:'Leve',bg:'rgba(200,240,215,0.5)',col:'#2a8050'}].map((r,i)=>(
+              <GlassCard key={i} style={{padding:'13px 17px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <div>
+                  <div style={{fontSize:13,fontWeight:700,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{r.day}</div>
+                  <div style={{fontSize:12,color:C.md,marginTop:2,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{r.syms}</div>
+                </div>
+                <span style={{fontSize:11,fontWeight:700,padding:'4px 11px',borderRadius:100,background:r.bg,color:r.col,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{r.int}</span>
+              </GlassCard>
+            ))}
+          </div>
+          <div style={{marginTop:20}}>
+            <BtnPrimary onClick={handleSave} style={saved?{background:'linear-gradient(135deg,#78c0a0,#60b090)',boxShadow:'0 8px 24px rgba(80,180,130,0.25)'}:{}}>
+              {saved?'Registro guardado ✓':'Guardar registro de hoy'}
+            </BtnPrimary>
+          </div>
+        </div>
+      </div>
+      {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
+      <NavBar active="symptoms" onNavigate={onNavigate}/>
+    </div>
+  );
+};
+
+// ── NOTES ─────────────────────────────────────────────────────────────────────
+const NotesScreen = ({onNavigate}) => {
+  const [showNew,setShowNew]=useState(false);
+  const [text,setText]=useState('');
+  const [entries,setEntries]=useState([
+    {id:1,date:'Hoy — Semana 22',text:'Sentí los primeros movimientos claros esta noche. Fue un momento que nunca olvidaré.',photo:PHOTOS.feet},
+    {id:2,date:'Hace 3 días',text:'La ecografía de hoy fue increíble. Ya tiene rasgos muy definidos.',photo:PHOTOS.mom},
+    {id:3,date:'La semana pasada',text:'Elegimos el nombre. Fue una conversación muy especial entre los dos.',photo:null},
+  ]);
+  const save=()=>{if(!text.trim())return;setEntries([{id:Date.now(),date:'Ahora — Semana 22',text:text.trim(),photo:null},...entries]);setText('');setShowNew(false);};
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8'}}>
+      <Blobs config={[{size:210,top:-40,left:110,color:'#f8e0b0',opacity:0.45,blur:78},{size:180,top:440,left:-50,color:'#d0b8f0',opacity:0.35,blur:75}]}/>
+      <StatusBar/>
+      <div style={{position:'absolute',top:54,left:0,right:0,bottom:0,overflowY:'auto',paddingBottom:110}}>
+        <div style={{position:'relative',zIndex:1,padding:'14px 22px 0'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:6}}>
+            <h2 style={{fontSize:22,fontWeight:800,color:C.dk,letterSpacing:'-0.04em',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Mis momentos</h2>
+            <button onClick={()=>setShowNew(true)} style={{width:40,height:40,borderRadius:14,border:'none',cursor:'pointer',background:C.accent,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:C.accentSd}}>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3v12M3 9h12" stroke="white" strokeWidth="2" strokeLinecap="round"/></svg>
+            </button>
+          </div>
+          {showNew&&(
+            <GlassCard style={{marginTop:15,padding:'17px 19px'}}>
+              <p style={{fontSize:10,fontWeight:700,color:C.rose,letterSpacing:1.5,textTransform:'uppercase',marginBottom:10,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Nuevo momento</p>
+              <textarea value={text} onChange={e=>setText(e.target.value)} placeholder="¿Qué querés recordar de hoy?" style={{width:'100%',minHeight:88,borderRadius:14,border:'1px solid rgba(220,180,200,0.3)',padding:'11px 13px',fontSize:14,color:C.dk,background:'rgba(255,255,255,0.6)',fontFamily:"'Plus Jakarta Sans',sans-serif",resize:'none',outline:'none',lineHeight:1.65}}/>
+              <div style={{display:'flex',gap:10,marginTop:11}}>
+                <button onClick={()=>{setShowNew(false);setText('');}} style={{flex:1,height:44,borderRadius:12,border:'1px solid rgba(220,180,200,0.35)',background:'transparent',cursor:'pointer',fontSize:13.5,fontWeight:600,color:C.md,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Cancelar</button>
+                <button onClick={save} style={{flex:1,height:44,borderRadius:12,border:'none',background:C.accent,cursor:'pointer',fontSize:13.5,fontWeight:700,color:'white',fontFamily:"'Plus Jakarta Sans',sans-serif",boxShadow:C.accentSd}}>Guardar</button>
+              </div>
+            </GlassCard>
+          )}
+          <div style={{display:'flex',flexDirection:'column',gap:13,marginTop:14}}>
+            {entries.map(e=>(
+              <GlassCard key={e.id} style={{overflow:'hidden'}}>
+                {e.photo&&<img src={e.photo} alt="Momento" style={{width:'100%',height:144,objectFit:'cover',display:'block'}}/>}
+                <div style={{padding:'14px 17px'}}>
+                  <p style={{fontSize:9.5,color:C.rose,fontWeight:700,marginBottom:7,letterSpacing:1,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{e.date}</p>
+                  <p style={{fontSize:13.5,color:'#6a4058',lineHeight:1.7,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{e.text}</p>
+                </div>
+              </GlassCard>
+            ))}
+          </div>
+        </div>
+      </div>
+      <NavBar active="notes" onNavigate={onNavigate}/>
+    </div>
+  );
+};
+
+// ── PROFILE ───────────────────────────────────────────────────────────────────
+const ProfileScreen = ({week, onNavigate, onSignOut}) => {
+  const [notifs,setNotifs]=useState(true);
+  const [toast,setToast]=useState(null);
+  const [modal,setModal]=useState(null);
+  const showToast=msg=>{setToast(msg);setTimeout(()=>setToast(null),2200);};
+  return(
+    <div style={{position:'absolute',inset:0,background:'#fff6f8'}}>
+      <Blobs config={[{size:200,top:-40,left:110,color:'#d8c0f0',opacity:0.42,blur:72},{size:160,top:370,left:-40,color:'#f8c0d8',opacity:0.38,blur:68}]}/>
+      <StatusBar/>
+      <div style={{position:'absolute',top:54,left:0,right:0,bottom:0,overflowY:'auto',paddingBottom:110}}>
+        <div style={{position:'relative',zIndex:1,padding:'14px 22px 0'}}>
+          <h2 style={{fontSize:22,fontWeight:800,color:C.dk,letterSpacing:'-0.04em',marginTop:6,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Mi perfil</h2>
+          <div style={{display:'flex',flexDirection:'column',alignItems:'center',marginTop:22}}>
+            <div style={{width:86,height:86,borderRadius:'50%',overflow:'hidden',boxShadow:'0 8px 28px rgba(200,100,150,0.2)',border:'3px solid rgba(255,255,255,0.9)'}}>
+              <img src={PHOTOS.toddler} alt="avatar" style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+            </div>
+            <h3 style={{marginTop:13,fontSize:21,fontWeight:800,color:C.dk,letterSpacing:'-0.04em',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>María García</h3>
+            <div style={{marginTop:6,display:'flex',alignItems:'center',gap:7}}>
+              <div style={{width:6,height:6,borderRadius:'50%',background:C.rose}}/>
+              <p style={{fontSize:13,color:C.md,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Embarazada — Semana {week}</p>
+            </div>
+          </div>
+          <div style={{display:'flex',gap:10,marginTop:18}}>
+            {[{val:String(week),label:'Semanas',a:true},{val:'126',label:'Días activa'},{val:'8',label:'Momentos'}].map((s,i)=>(
+              <GlassCard key={i} style={{flex:1,padding:'13px 9px',textAlign:'center'}}>
+                <div style={{fontSize:22,fontWeight:800,color:s.a?C.rose:C.dk,letterSpacing:'-0.04em',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{s.val}</div>
+                <div style={{fontSize:10,color:C.md,marginTop:3,fontWeight:600,letterSpacing:0.4,textTransform:'uppercase',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{s.label}</div>
+              </GlassCard>
+            ))}
+          </div>
+          <GlassCard style={{marginTop:13,padding:'17px 19px'}}>
+            <p style={{fontSize:9.5,fontWeight:700,color:C.rose,letterSpacing:1.5,textTransform:'uppercase',marginBottom:13,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Mi embarazo</p>
+            {[{l:'Fecha probable de parto',v:'18 sep 2025'},{l:'Última ecografía',v:'Hace 3 semanas'},{l:'Tipo',v:'Embarazo único'},{l:'Médica',v:'Dra. Torres'}].map((r,i,arr)=>(
+              <div key={i} style={{display:'flex',justifyContent:'space-between',paddingBottom:i<arr.length-1?11:0,marginBottom:i<arr.length-1?11:0,borderBottom:i<arr.length-1?'1px solid rgba(220,180,200,0.15)':'none'}}>
+                <span style={{fontSize:13,color:C.md,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{r.l}</span>
+                <span style={{fontSize:13,fontWeight:700,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>{r.v}</span>
+              </div>
+            ))}
+          </GlassCard>
+          <GlassCard style={{marginTop:12,overflow:'hidden'}}>
+            {/* Notificaciones con toggle real */}
+            <div style={{display:'flex',alignItems:'center',padding:'15px 20px',borderBottom:'1px solid rgba(220,180,200,0.12)'}}>
+              <div style={{width:3,height:14,borderRadius:2,background:C.accent,marginRight:14}}/>
+              <span style={{flex:1,fontSize:14,fontWeight:600,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Notificaciones</span>
+              <div onClick={()=>{setNotifs(v=>!v);showToast(notifs?'Notificaciones desactivadas':'Notificaciones activadas');}} style={{width:44,height:26,borderRadius:13,background:notifs?C.accent:'rgba(200,170,190,0.25)',position:'relative',cursor:'pointer',transition:'all 0.22s',boxShadow:notifs?C.accentSd:'none'}}>
+                <div style={{position:'absolute',top:3,left:notifs?20:3,width:20,height:20,borderRadius:'50%',background:'white',transition:'left 0.22s',boxShadow:'0 1px 4px rgba(0,0,0,0.12)'}}/>
+              </div>
+            </div>
+            {/* Compartir */}
+            <div onClick={()=>setModal('partner')} style={{display:'flex',alignItems:'center',padding:'15px 20px',borderBottom:'1px solid rgba(220,180,200,0.12)',cursor:'pointer'}}>
+              <div style={{width:3,height:14,borderRadius:2,background:C.accent,marginRight:14}}/>
+              <span style={{flex:1,fontSize:14,fontWeight:600,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Compartir con pareja</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke={C.lt} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </div>
+            {/* Privacidad */}
+            <div onClick={()=>setModal('privacy')} style={{display:'flex',alignItems:'center',padding:'15px 20px',borderBottom:'1px solid rgba(220,180,200,0.12)',cursor:'pointer'}}>
+              <div style={{width:3,height:14,borderRadius:2,background:C.accent,marginRight:14}}/>
+              <span style={{flex:1,fontSize:14,fontWeight:600,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Privacidad</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke={C.lt} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </div>
+            {/* Cerrar sesión */}
+            <div onClick={onSignOut} style={{display:'flex',alignItems:'center',padding:'15px 20px',cursor:'pointer'}}>
+              <div style={{width:3,height:14,borderRadius:2,background:'#e07080',marginRight:14}}/>
+              <span style={{flex:1,fontSize:14,fontWeight:600,color:'#c04860',fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Cerrar sesión</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="#e09090" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </div>
+          </GlassCard>
+          <div style={{marginTop:22,textAlign:'center'}}>
+            <BimbiWordmark size={22}/>
+            <p style={{fontSize:11,color:C.lt,marginTop:7,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>versión 1.0.0</p>
+          </div>
+        </div>
+      </div>
+      {/* Partner modal */}
+      {modal==='partner'&&(
+        <div className="modal-overlay" onClick={()=>setModal(null)}>
+          <div className="modal-sheet" onClick={e=>e.stopPropagation()}>
+            <div style={{width:40,height:4,borderRadius:2,background:'rgba(200,160,180,0.3)',margin:'0 auto 22px'}}/>
+            <h3 style={{fontSize:20,fontWeight:800,color:C.dk,letterSpacing:'-0.03em',fontFamily:"'Plus Jakarta Sans',sans-serif",marginBottom:8}}>Compartir con pareja</h3>
+            <p style={{fontSize:14,color:C.md,lineHeight:1.65,fontFamily:"'Plus Jakarta Sans',sans-serif",marginBottom:20}}>Invitá a tu pareja para que pueda ver el seguimiento del embarazo en tiempo real.</p>
+            <div style={{background:'rgba(230,180,210,0.12)',border:'1px dashed rgba(220,140,170,0.4)',borderRadius:18,padding:'18px',textAlign:'center',marginBottom:20}}>
+              <div style={{fontSize:22,fontWeight:800,color:C.rose,letterSpacing:4,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>BIMBI-A4K9</div>
+              <div style={{fontSize:11,color:C.md,marginTop:6,fontFamily:"'Plus Jakarta Sans',sans-serif"}}>Código de invitación · Válido 48h</div>
+            </div>
+            <BtnPrimary onClick={()=>{setModal(null);showToast('Código copiado al portapapeles');}}>Copiar código</BtnPrimary>
+          </div>
+        </div>
+      )}
+      {/* Privacy modal */}
+      {modal==='privacy'&&(
+        <div className="modal-overlay" onClick={()=>setModal(null)}>
+          <div className="modal-sheet" onClick={e=>e.stopPropagation()}>
+            <div style={{width:40,height:4,borderRadius:2,background:'rgba(200,160,180,0.3)',margin:'0 auto 22px'}}/>
+            <h3 style={{fontSize:20,fontWeight:800,color:C.dk,letterSpacing:'-0.03em',fontFamily:"'Plus Jakarta Sans',sans-serif",marginBottom:20}}>Privacidad</h3>
+            <PrivacyToggles/>
+            <div style={{marginTop:20}}><BtnPrimary onClick={()=>{setModal(null);showToast('Preferencias guardadas');}}>Guardar preferencias</BtnPrimary></div>
+          </div>
+        </div>
+      )}
+      {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
+      <NavBar active="profile" onNavigate={onNavigate}/>
+    </div>
+  );
+};
+
+const PrivacyToggles = () => {
+  const opts = ['Compartir datos anónimos de uso','Recibir sugerencias personalizadas','Análisis de bienestar'];
+  const [vals,setVals] = useState([true,true,false]);
+  return(
+    <div style={{display:'flex',flexDirection:'column',gap:10}}>
+      {opts.map((opt,i)=>(
+        <div key={i} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 17px',background:'rgba(255,255,255,0.7)',borderRadius:16,border:'1px solid rgba(220,195,210,0.45)'}}>
+          <span style={{fontSize:14,color:C.dk,fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:500}}>{opt}</span>
+          <div onClick={()=>setVals(v=>{const n=[...v];n[i]=!n[i];return n;})} style={{width:40,height:24,borderRadius:12,background:vals[i]?C.accent:'rgba(200,170,190,0.25)',position:'relative',cursor:'pointer',transition:'all 0.2s',flexShrink:0}}>
+            <div style={{position:'absolute',top:2,left:vals[i]?18:2,width:20,height:20,borderRadius:'50%',background:'white',transition:'left 0.2s',boxShadow:'0 1px 4px rgba(0,0,0,0.12)'}}/>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// ── APP ────────────────────────────────────────────────────────────────────────
+const SCREEN_LIST=[{id:'splash',label:'01  Splash'},{id:'ob1',label:'02  Onboarding · Tipo'},{id:'ob2',label:'03  Onboarding · Semana'},{id:'home',label:'04  Home'},{id:'tracking',label:'05  Bebé · Tracking'},{id:'detail',label:'06  Detalle semana'},{id:'symptoms',label:'07  Síntomas'},{id:'notes',label:'08  Momentos'},{id:'profile',label:'09  Perfil'}];
+
+const App = () => {
+  const [screen,setScreen]=useState('splash');
+  const [userType,setUserType]=useState('pregnant');
+  const [userWeek,setUserWeek]=useState(22);
+  const [detailWeek,setDetailWeek]=useState(22);
+  const [history,setHistory]=useState([]);
+  const go=useCallback(to=>{setHistory(h=>[...h,screen]);setScreen(to);},[screen]);
+  const goBack=useCallback(()=>{setHistory(h=>{const p=[...h];const l=p.pop();setScreen(l||'home');return p;});},[]);
+  const handleSignOut=()=>{setScreen('ob1');setHistory([]);};
+
+  const screenMap={
+    splash:   <SplashScreen   onNext={()=>go('ob1')}/>,
+    ob1:      <Onboarding1    onSelect={t=>{setUserType(t);go('ob2');}}/>,
+    ob2:      <Onboarding2    type={userType} onDone={w=>{setUserWeek(w);go('home');}}/>,
+    home:     <HomeScreen     week={userWeek} onNavigate={go}/>,
+    tracking: <TrackingScreen currentWeek={userWeek} onNavigate={go} onDetail={w=>{setDetailWeek(w);go('detail');}}/>,
+    detail:   <DetailScreen   week={detailWeek} onBack={goBack}/>,
+    symptoms: <SymptomsScreen onNavigate={go}/>,
+    notes:    <NotesScreen    onNavigate={go}/>,
+    profile:  <ProfileScreen  week={userWeek} onNavigate={go} onSignOut={handleSignOut}/>,
+  };
+
+  return(
+    <div style={{display:'flex',gap:28,alignItems:'flex-start'}}>
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:14}}>
+        <div className="phone">
+          <div className="island"/>
+          {Object.entries(screenMap).map(([key,el])=>(
+            <div key={key} className={`screen-wrap ${screen===key?'visible':'hidden'}`}>{el}</div>
+          ))}
+          <div className="home-bar"/>
+        </div>
+        <p style={{fontSize:11,color:'#c0a8b8',fontFamily:"'Plus Jakarta Sans',sans-serif",letterSpacing:0.2}}>Tocá los elementos para navegar</p>
+      </div>
+      <div className="sidebar" style={{paddingTop:20}}>
+        <div className="slabel">Pantallas</div>
+        {SCREEN_LIST.map(s=>(
+          <button key={s.id} onClick={()=>{if(s.id==='detail')setDetailWeek(userWeek);setScreen(s.id);}} className={`sbtn ${screen===s.id?'on':'off'}`}>{s.label}</button>
+        ))}
+        <div style={{height:1,background:'rgba(200,160,180,0.2)',margin:'8px 0'}}/>
+        <div className="slabel" style={{marginBottom:2}}>Semana actual</div>
+        <div style={{display:'flex',alignItems:'center',gap:8,padding:'4px 2px'}}>
+          <button onClick={()=>setUserWeek(w=>Math.max(14,w-1))} style={{width:32,height:32,borderRadius:10,border:'1px solid rgba(220,180,200,0.35)',background:'rgba(255,255,255,0.7)',cursor:'pointer',fontSize:16,color:C.md,fontWeight:700}}>−</button>
+          <span style={{fontSize:13,fontWeight:700,color:C.rose,fontFamily:"'Plus Jakarta Sans',sans-serif",minWidth:56,textAlign:'center'}}>Sem. {userWeek}</span>
+          <button onClick={()=>setUserWeek(w=>Math.min(30,w+1))} style={{width:32,height:32,borderRadius:10,border:'1px solid rgba(220,180,200,0.35)',background:'rgba(255,255,255,0.7)',cursor:'pointer',fontSize:16,color:C.md,fontWeight:700}}>+</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
